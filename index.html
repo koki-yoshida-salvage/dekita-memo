@@ -15,15 +15,20 @@
         color: #333;
     }
     
-    input {
-        width: 70%;
+    textarea {
+        width: 100%;
+        box-sizing: border-box;
         padding: 10px;
         font-size: 16px;
+        font-family:inherit;
         border: 1px solid #ccc;
-        border-radius: 8pc;
+        border-radius: 8px;
+        resize: none;
     }
 
     button {
+        width: 100%;
+        margin-top: 8px;
         padding: 10px 16px;
         font-size: 16px;
         border: none;
@@ -58,7 +63,7 @@
 <body>
     <h1>今日のできた</h1>
     <p id="streak"></p>
-    <input id="memoInput" type="text" placeholder="今日できたことを1行で">
+    <textarea id="memoInput" rows="2" placeholder="今日できたことを1行で"></textarea>
     <button id="saveButton">保存</button>
     <ul id="memoList"></ul>
 
