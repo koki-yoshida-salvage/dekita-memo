@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>できたメモ</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<style>
+    body{
+        font-family: sans-serif;
+        max-width: 480px;
+        margin: 0 auto;     
+        padding: 16px;
+        background-color: #fdf8f0;
+        color: #333;
+    }
+    
+    input {
+        width: 70%;
+        padding: 10px;
+        font-size: 16px;
+        border: 1px solid #ccc;
+        border-radius: 8pc;
+    }
+
+    button {
+        padding: 10px 16px;
+        font-size: 16px;
+        border: none;
+        border-radius: 8px;
+        background-color: #ff8c42;
+        color: white;
+    }
+
+    #streak {
+        font-size: 24px;
+        font-weight: bold;
+        text-align: center;
+        background-color: #fff3e0;
+        padding: 12px;
+        border-radius: 12px;
+    }
+
+    ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    li {
+        background-color: white;
+        padding: 10px 12px;
+        margin-bottom: 8px;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); 
+    }
+</style>
+
+<body>
+    <h1>今日のできた</h1>
+    <p id="streak"></p>
+    <input id="memoInput" type="text" placeholder="今日できたことを1行で">
+    <button id="saveButton">保存</button>
+    <ul id="memoList"></ul>
+
+    <script>
+        const input = document.getElementById("memoInput");
+        const button = document.getElementById("saveButton");
+        const list = document.getElementById("memoList");
+        const streakText = document.getElementById("streak");
+
+        // 保存しておいたメモを読み込む(なければ空の配列)
+        const memos = JSON.parse(localStorage.getItem("memos")) || [];
+
+        // 前の版では日付を "data" という名前で保存していたので, "date" に移しかえる
+        memos.forEach(memo => {
+            if (memo.date === undefined) {
+                memo.date = memo.data;
+            }
+        });
+
+        // 日付を「2026/11/22」の形の文字にする関数
+        function toDateText(day) {
+            return day.toLocaleDateString("ja-JP");
+        }
+
+        // メモを1つ画面に表示する関数
+        function showMemo(memo) {
+            const item = document.createElement("li");
+            item.textContent = memo.date + " " + memo.text;
+            list.appendChild(item);
+        }
+
+        // 連続日数を数えて表示する関数
+        function updateStreak() {
+            const dates = memos.map(memo => memo.date);
+            const day = new Date();
+            if (!dates.includes(toDateText(day))) {
+                day.setDate(day.getDate() - 1);
+            }
+            let count = 0;
+            while (dates.includes(toDateText(day))) {
+                count++;
+                day.setDate(day.getDate() - 1);
+            }
+            streakText.textContent = "🔥 " + count + "日連続";
+        }
+
+        // ページを開いたときに, 今までのメモを全部表示する
+        memos.forEach(showMemo);
+        updateStreak();
+
+        button.addEventListener("click", () => {
+            const text = input.value;
+            if (text === "") return;
+
+            const date = toDateText(new Date());
+            const memo = { date: date, text: text };
+            memos.push(memo);
+            localStorage.setItem("memos", JSON.stringify(memos));
+
+            showMemo(memo);
+            updateStreak();
+            input.value = "";
+        });
+    </script>
+</body>
+</html>
