@@ -5,7 +5,7 @@
     <title>できたメモ</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="apple-touch-icon" href="icon.png">
-</head>
+
 <style>
     body{
         font-family: sans-serif;
@@ -19,6 +19,7 @@
     textarea {
         width: 100%;
         box-sizing: border-box;
+        margin-top: 8px;
         padding: 10px;
         font-size: 16px;
         font-family:inherit;
@@ -60,6 +61,7 @@
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); 
     }
 </style>
+</head>
 
 <body>
     <h1>今日のできた</h1>
@@ -67,6 +69,11 @@
     <textarea id="memoInput" rows="2" placeholder="今日できたことを1行で"></textarea>
     <button id="saveButton">保存</button>
     <ul id="memoList"></ul>
+    <h2>バックアップ</h2>
+    <button id="exportButton">書き出し</button>
+    <textarea id="backupArea" rows="4" placeholder="ここに書き出した文字が出ます. 読み込むときはここに貼り付けます"></textarea>
+    <button id="importButton">読み込み</button>
+    <p id="backupMessage"></p>
 
     <script>
         const input = document.getElementById("memoInput");
@@ -128,6 +135,45 @@
             updateStreak();
             input.value = "";
         });
+
+        const exportButton = document.getElementById("exportButton");
+        const backupArea = document.getElementById("backupArea");
+        const backupMessage = document.getElementById("backupMessage");
+
+        exportButton.addEventListener("click", () => {
+            const text = JSON.stringify(memos);
+            backupArea.value = text;
+
+            navigator.clipboard.writeText(text)
+                .then(() => {
+                backupMessage.textContent = "コピーしました";
+                })
+                .catch(() => {
+                    backupMessage.textContent = "コピーできませんでした. 上の文字を長押ししてコピーしてください";
+                });
+        });
+
+        const importButton = document.getElementById("importButton");
+
+        importButton.addEventListener("click", () => {
+            const text = backupArea.value;
+            if (text === "") return;
+
+            try {
+                const loaded = JSON.parse(text);
+                if (!Array.isArray(loaded)) {
+                    backupMessage.textContent = "読み込めませんでした. 書き出した文字をそのまま貼り付けてください";
+                    return;
+                }
+                if (!confirm("今のメモを, 貼り付けたメモに置き換えます. よろしいですか？")) return;
+
+                localStorage.setItem("memos" , JSON.stringify(loaded));
+                location.reload();
+            } catch(error) {
+                backupMessage.textContent = "読み込めませんでした. 書き出した文字をそのまま貼り付けてください";
+            }
+        });
+        
     </script>
 </body>
 </html>
