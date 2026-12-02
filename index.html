@@ -100,7 +100,7 @@
         function showMemo(memo) {
             const item = document.createElement("li");
             item.textContent = memo.date + " " + memo.text;
-            list.appendChild(item);
+            list.prepend(item);
         }
 
         // 連続日数を数えて表示する関数
